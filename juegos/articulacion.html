@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🗣️ Articulación — Fonemas</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+    :root {
+      --violeta1: #667eea;
+      --violeta2: #764ba2;
+      --verde: #38a169;
+      --rojo: #e53e3e;
+      --bg: #ffffff;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--violeta1), var(--violeta2));
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #333;
+    }
+    .container {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      max-width: 900px;
+      width: 95%;
+      text-align: center;
+    }
+    h1 {
+      color: var(--violeta1);
+      margin-bottom: 0.2em;
+    }
+    .subtitle {
+      color: #666;
+      margin-bottom: 20px;
+    }
+    .home-btn {
+      background: linear-gradient(135deg, var(--violeta1), var(--violeta2));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .home-btn:hover { transform: scale(1.05); }
+
+    .phoneme-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .phoneme-btn {
+      background: #edf2f7;
+      color: var(--violeta1);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .phoneme-btn.active {
+      border-color: var(--violeta1);
+      background: #e9d8fd;
+    }
+    .phoneme-btn:hover { transform: scale(1.05); }
+
+    .mouth {
+      width: 280px;
+      height: 200px;
+      margin: 0 auto;
+      position: relative;
+    }
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .btn {
+      background: linear-gradient(135deg, var(--violeta1), var(--violeta2));
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .btn:hover { transform: scale(1.05); }
+    .btn.alt {
+      background: #fff;
+      color: var(--violeta1);
+      border: 2px solid var(--violeta1);
+    }
+
+    .word {
+      font-size: 1.8em;
+      color: var(--violeta2);
+      margin: 10px 0;
+    }
+    
+    /* MEJORA: Estilo para la descripción de articulación */
+    .description {
+      margin: 10px auto;
+      padding: 10px 15px;
+      max-width: 80%;
+      background: #f7fafc;
+      border-radius: 10px;
+      color: #555;
+      font-size: 0.9em;
+      border-left: 5px solid var(--violeta1);
+    }
+    /* FIN MEJORA */
+
+    .feedback {
+      margin-top: 12px;
+      font-weight: bold;
+    }
+
+    .good { color: var(--verde); }
+    .bad { color: var(--rojo); }
+
+    .stats {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .stat {
+      background: #f7fafc;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: 600;
+      color: #444;
+    }
+
+    /* MEJORA: Animaciones para diferentes fonemas */
+    @keyframes openMouth {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.5); }
+    }
+    @keyframes tongueFront {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); transform: translateX(0); }
+    }
+    @keyframes tongueVibrate {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes tongueRoll {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px) translateX(0); }
+      75% { transform: translateY(-5px) translateX(2px); }
+    }
+    /* FIN MEJORA */
+  </style>
+</head>
+<body>
+  <div class="container">
+    <button class="home-btn" onclick="location.href='../index.html'">🏠 Volver al menú</button>
+    <h1>🗣️ Práctica de Articulación</h1>
+    <p class="subtitle">Observa la animación de la boca, lee el fonema, escucha el sonido y repite.</p>
+
+    <div class="phoneme-selector" id="phonemeSelector"></div>
+
+    <div class="word" id="wordLabel">Selecciona un fonema</div>
+    
+    <div id="description" class="description">Selecciona una categoría para empezar a practicar.</div>
+
+    <div class="mouth">
+      <svg viewBox="0 0 200 150" id="mouthSvg">
+        <ellipse id="mouthShape" cx="100" cy="80" rx="50" ry="18" fill="#f7c6c6" />
+        <rect x="55" y="70" width="90" height="20" rx="10" fill="#fff"/>
+        <circle id="tongue" cx="100" cy="90" r="8" fill="#e57373" opacity="0.8"/>
+      </svg>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="playSound">🔊 Reproducir sonido</button>
+      <button class="btn alt" id="nextWord">➡️ Siguiente palabra</button>
+    </div>
+
+    <div class="controls" style="margin-top: 8px;">
+      <button class="btn" id="markGood">👍 Lo logré</button>
+      <button class="btn alt" id="markBad">🔁 Necesito practicar</button>
+    </div>
+
+    <div id="feedback" class="feedback"> </div>
+
+    <div class="stats">
+      <div class="stat">Aciertos: <span id="goodCount">0</span></div>
+      <div class="stat">Por practicar: <span id="badCount">0</span></div>
+    </div>
+  </div>
+
+  <script>
+    // 🚨 MEJORA: Dataset expandido y mejor organizado por punto de articulación
+    const PHONEMES = [
+      // 1. Bilabiales (labios)
+      { id: 'p', label: 'P/B/M', desc: 'Bilabial: Los labios se cierran para detener el aire.', words: ['PATO', 'BOTA', 'MESA'] },
+      // 2. Linguodentales (lengua y dientes)
+      { id: 't', label: 'T/D', desc: 'Linguodental: La lengua toca la parte interior de los dientes superiores.', words: ['TOMATE', 'DADO', 'TAZA'] },
+      // 3. Linguoalveolares (lengua y alveolos)
+      { id: 's', label: 'S/Z', desc: 'Linguoalveolar: La lengua se acerca a los alveolos, el aire sale suavemente.', words: ['SOL', 'SOPA', 'ZAPATO'] },
+      { id: 'l', label: 'L', desc: 'Linguoalveolar: La punta de la lengua toca los alveolos, el aire sale por los lados.', words: ['LUNA', 'LAPIZ', 'LOBO'] },
+      { id: 'r', label: 'R (Suave)', desc: 'Linguoalveolar: La lengua toca suavemente los alveolos una vez (ej. *caRA*).', words: ['CARO', 'PERA', 'ARBOL'] },
+      { id: 'rr', label: 'RR (Fuerte)', desc: 'Linguoalveolar: La punta de la lengua vibra rápidamente en los alveolos.', words: ['PERRO', 'RATON', 'CARRO'] },
+      // 4. Linguopalatales (lengua y paladar)
+      { id: 'ch', label: 'CH/Y/LL', desc: 'Linguopalatal: La lengua se eleva hacia el paladar (ej. CHocolate, LLavero).', words: ['CHALECO', 'LLAVE', 'YEMA'] },
+      // 5. Linguovelares (lengua y velo del paladar)
+      { id: 'k', label: 'K/G/J', desc: 'Linguovelar: La parte trasera de la lengua toca el velo del paladar (ej. COSA, GATO).', words: ['CASA', 'GATO', 'JIRAFA'] }
+    ];
+
+    let currentPhoneme = 0;
+    let currentWord = 0;
+    let good = 0;
+    let bad = 0;
+
+    const phonemeSelector = document.getElementById('phonemeSelector');
+    const wordLabel = document.getElementById('wordLabel');
+    const descriptionEl = document.getElementById('description'); // MEJORA
+    const feedback = document.getElementById('feedback');
+    const goodCount = document.getElementById('goodCount');
+    const badCount = document.getElementById('badCount');
+    const mouthShape = document.getElementById('mouthShape');
+    const tongue = document.getElementById('tongue');
+
+    const synth = window.speechSynthesis;
+
+    function speak(text) {
+      if (!synth) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'es-ES';
+      u.rate = 0.9;
+      synth.cancel();
+      synth.speak(u);
+    }
+
+    function renderPhonemes() {
+      phonemeSelector.innerHTML = '';
+      PHONEMES.forEach((p, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'phoneme-btn' + (i === currentPhoneme ? ' active' : '');
+        btn.textContent = p.label;
+        btn.onclick = () => {
+          currentPhoneme = i;
+          currentWord = 0;
+          updateWord();
+          renderPhonemes();
+        };
+        phonemeSelector.appendChild(btn);
+      });
+    }
+
+    function updateWord() {
+      const p = PHONEMES[currentPhoneme];
+      wordLabel.textContent = p.words[currentWord];
+      
+      // 🚨 MEJORA: Mostrar la descripción de articulación en un elemento dedicado
+      descriptionEl.textContent = p.desc;
+      
+      feedback.textContent = '¡Escucha y repite!';
+      feedback.className = 'feedback';
+      animateMouth(p.id);
+    }
+
+    function animateMouth(id) {
+      mouthShape.style.transformOrigin = 'center';
+      tongue.style.transformOrigin = 'center';
+      mouthShape.style.animation = 'none';
+      tongue.style.animation = 'none';
+      void mouthShape.offsetWidth; // reset animation
+      
+      // 🚨 MEJORA: Animaciones específicas para los nuevos fonemas
+      switch(id) {
+        case 'p': // Bilabial (cierre)
+        case 'k': // Linguovelar (cierre)
+          mouthShape.style.animation = 'openMouth 0.5s ease-in-out 1';
+          break;
+        case 't': // Linguodental (punta de la lengua)
+        case 'l': 
+          tongue.style.animation = 'tongueFront 0.6s ease-in-out 1';
+          break;
+        case 's': // Linguoalveolar (aire sale)
+          tongue.style.animation = 'tongueFront 0.8s ease-in-out 1';
+          break;
+        case 'r': // R suave (un toque)
+          tongue.style.animation = 'tongueVibrate 0.2s ease-in-out 2'; 
+          break;
+        case 'rr': // R fuerte (vibración)
+          tongue.style.animation = 'tongueVibrate 0.1s ease-in-out 8'; 
+          break;
+        case 'ch': // Linguopalatal (elevación)
+          tongue.style.animation = 'tongueRoll 0.8s ease-in-out 1';
+          break;
+        default:
+          mouthShape.style.animation = 'openMouth 0.8s ease-in-out 1';
+          break;
+      }
+    }
+
+    document.getElementById('playSound').onclick = () => {
+      const p = PHONEMES[currentPhoneme];
+      const w = p.words[currentWord];
+      speak(`El fonema es: ${p.label}. Repite la palabra: ${w}`);
+      animateMouth(p.id);
+    };
+
+    document.getElementById('nextWord').onclick = () => {
+      const p = PHONEMES[currentPhoneme];
+      currentWord = (currentWord + 1) % p.words.length;
+      updateWord();
+    };
+
+    document.getElementById('markGood').onclick = () => {
+      good++;
+      goodCount.textContent = good;
+      feedback.textContent = '¡Muy bien! 😄 ¡Perfecta la articulación!';
+      feedback.className = 'feedback good';
+    };
+    document.getElementById('markBad').onclick = () => {
+      bad++;
+      badCount.textContent = bad;
+      feedback.textContent = 'Sigue practicando la posición de tu boca 💪';
+      feedback.className = 'feedback bad';
+    };
+
+    renderPhonemes();
+    updateWord();
+  </script>
+</body>
+</html>

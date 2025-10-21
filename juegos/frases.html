@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧩 El Constructor de Frases</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+    :root {
+      --violeta1: #667eea;
+      --violeta2: #764ba2;
+      --verde: #38a169;
+      --rojo: #e53e3e;
+      --bg: #ffffff;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--violeta1), var(--violeta2));
+      color: #333;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 900px;
+      background: var(--bg);
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .title {
+      color: #4c51bf;
+      font-size: 2em;
+      margin-bottom: 0.3em;
+    }
+
+    .instruction {
+      color: #555;
+      margin-bottom: 20px;
+      font-size: 0.95em;
+    }
+
+    .home-btn {
+      background: linear-gradient(135deg, var(--violeta1), var(--violeta2));
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .home-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    
+    .level-selector {
+        margin: 12px 0;
+    }
+    .level-btn {
+      background: linear-gradient(135deg, var(--violeta1), var(--violeta2));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      margin: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .level-btn.active {
+      background: linear-gradient(135deg, #5a67d8, #6b46c1);
+    }
+    .level-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .sentence-target {
+        min-height: 80px;
+        border: 3px dashed #a0aec0;
+        border-radius: 10px;
+        padding: 15px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 20px;
+        background-color: #f7fafc;
+        transition: border-color 0.3s;
+    }
+
+    .word-pool {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 25px;
+        min-height: 60px;
+    }
+
+    .word-token {
+        background: #e9d8fd;
+        color: var(--violeta2);
+        padding: 10px 15px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: grab;
+        transition: 0.2s;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        user-select: none;
+    }
+    
+    .word-token:hover {
+        transform: scale(1.05);
+    }
+    
+    .word-token.dragging {
+        opacity: 0.5;
+        border: 2px dashed var(--violeta1);
+    }
+    
+    .check-btn {
+        background: var(--violeta1);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 24px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+    .check-btn:hover { transform: scale(1.05); }
+
+    .feedback {
+        margin-top: 15px;
+        font-size: 1.1em;
+        font-weight: bold;
+    }
+    .feedback.correct { color: var(--verde); }
+    .feedback.incorrect { color: var(--rojo); }
+
+    .score-board {
+      color: #4c51bf;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+
+    .hidden { display: none; }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <button onclick="window.location.href='../index.html'" class="home-btn">🏠 Volver al menú</button>
+    <h2 class="title">🧩 Constructor de Frases</h2>
+
+    <div class="instruction">Arrastra las palabras para formar la oración gramaticalmente correcta.</div>
+
+    <div class="score-board">Frases completadas: <span id="completed-count">0</span> / Total: <span id="total-count">0</span></div>
+
+    <div class="level-selector">
+      <button class="level-btn active" data-level="facil">Fácil (SVO)</button>
+      <button class="level-btn" data-level="medio">Medio (Adjetivos)</button>
+      <button class="level-btn" data-level="dificil">Difícil (Preposiciones)</button>
+      <button id="next-sentence-btn" class="level-btn">➡️ Siguiente Frase</button>
+    </div>
+
+    <div id="sentence-target" class="sentence-target">
+      Arrastra las palabras aquí
+    </div>
+
+    <div id="word-pool" class="word-pool"></div>
+
+    <button id="check-btn" class="check-btn">✅ Comprobar</button>
+
+    <div id="feedback" class="feedback">A ordenar la sintaxis...</div>
+    
+    <div id="win-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>🎉 ¡Excelente! 🎉</h3>
+        <p>¡Has ordenado todas las frases de este nivel!</p>
+        <button id="close-win" class="level-btn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 🚨 CORRECCIÓN y MEJORA: Eliminamos los puntos finales de las frases
+    const SENTENCES = {
+      facil: [ // Sujeto - Verbo - Objeto (SVO)
+        { correct: 'El niño come pan', words: ['niño', 'come', 'pan', 'El'] },
+        { correct: 'Mi perro corre rápido', words: ['Mi', 'rápido', 'perro', 'corre'] },
+        { correct: 'Mamá lee un libro', words: ['Mamá', 'lee', 'libro', 'un'] },
+        { correct: 'Yo canto una canción', words: ['una', 'canción', 'Yo', 'canto'] }
+      ],
+      medio: [ // SVO + Adjetivos, plurales o tiempos verbales
+        { correct: 'Los pájaros vuelan alto', words: ['alto', 'Los', 'vuelan', 'pájaros'] },
+        { correct: 'El coche rojo es nuevo', words: ['rojo', 'El', 'es', 'nuevo', 'coche'] },
+        { correct: 'Mi hermana dibujó un sol', words: ['hermana', 'un', 'dibujó', 'sol', 'Mi'] },
+        { correct: 'Nosotros jugamos fútbol ayer', words: ['Nosotros', 'fútbol', 'jugamos', 'ayer'] }
+      ],
+      dificil: [ // Preposiciones, oraciones más largas, más artículos
+        { correct: 'El regalo está sobre la mesa azul', words: ['mesa', 'El', 'azul', 'está', 'regalo', 'sobre', 'la'] },
+        { correct: 'La niña se sienta en la silla', words: ['sienta', 'La', 'en', 'niña', 'silla', 'se', 'la'] },
+        { correct: 'Vamos al parque con mi abuela', words: ['al', 'Vamos', 'parque', 'abuela', 'mi', 'con'] },
+        { correct: 'Ellos caminan por el camino largo', words: ['Ellos', 'camino', 'largo', 'caminan', 'por', 'el'] }
+      ]
+    };
+    
+    // Definición de variables CSS en JS para evitar errores de sintaxis
+    const COLOR_VIOLETA1 = '#667eea'; 
+    const COLOR_VIOLETA2 = '#764ba2';
+    const COLOR_GRIS = '#a0aec0';
+
+    let currentLevel = 'facil';
+    let currentSentenceIndex = 0;
+    let completedCount = 0;
+    let draggedElement = null;
+
+    const sentenceTarget = document.getElementById('sentence-target');
+    const wordPool = document.getElementById('word-pool');
+    const checkBtn = document.getElementById('check-btn');
+    const nextSentenceBtn = document.getElementById('next-sentence-btn');
+    const feedbackEl = document.getElementById('feedback');
+    const completedCountEl = document.getElementById('completed-count');
+    const totalCountEl = document.getElementById('total-count');
+    const winModal = document.getElementById('win-modal');
+    const closeWin = document.getElementById('close-win');
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+    
+    function resetSentenceTarget() {
+        sentenceTarget.innerHTML = '';
+        sentenceTarget.textContent = 'Arrastra las palabras aquí';
+    }
+
+    function initGame() {
+      currentSentenceIndex = 0;
+      completedCount = 0;
+      totalCountEl.textContent = SENTENCES[currentLevel].length;
+      updateScore();
+      loadSentence();
+    }
+
+    function loadSentence() {
+      const levelSentences = SENTENCES[currentLevel];
+      if (currentSentenceIndex >= levelSentences.length) {
+        winModal.classList.remove('hidden');
+        return;
+      }
+      
+      const currentSentence = levelSentences[currentSentenceIndex];
+      wordPool.innerHTML = '';
+      resetSentenceTarget();
+      feedbackEl.textContent = 'A ordenar la sintaxis...';
+      feedbackEl.className = 'feedback';
+      checkBtn.disabled = false;
+      sentenceTarget.style.borderColor = COLOR_GRIS;
+
+      // 1. Mostrar las palabras desordenadas en el pool
+      const shuffledWords = shuffle([...currentSentence.words]);
+      
+      shuffledWords.forEach((word) => {
+        const token = document.createElement('div');
+        token.className = 'word-token';
+        token.textContent = word;
+        token.dataset.word = word;
+        token.draggable = true;
+        
+        // Eventos Drag
+        token.addEventListener('dragstart', handleDragStart);
+        token.addEventListener('dragend', handleDragEnd);
+        
+        wordPool.appendChild(token);
+      });
+      
+      // 2. Configurar el target para recibir drops
+      sentenceTarget.addEventListener('dragover', handleDragOverTarget);
+      sentenceTarget.addEventListener('drop', handleDropTarget);
+    }
+
+    // --- Drag and Drop Handlers ---
+
+    function handleDragStart(e) {
+      draggedElement = e.target;
+      setTimeout(() => draggedElement.classList.add('dragging'), 0);
+      e.dataTransfer.setData('text/plain', 'token'); 
+      e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleDragEnd(e) {
+      draggedElement.classList.remove('dragging');
+      draggedElement = null;
+      sentenceTarget.querySelectorAll('.word-token').forEach(token => token.style.borderRight = '');
+      sentenceTarget.style.borderColor = COLOR_GRIS;
+    }
+
+    // Drag Over en la zona de destino
+    function handleDragOverTarget(e) {
+      e.preventDefault();
+      // Resalta el borde al arrastrar un elemento sobre el área
+      sentenceTarget.style.borderColor = COLOR_VIOLETA1; 
+    }
+    
+    // Drop en la zona de destino
+    function handleDropTarget(e) {
+        e.preventDefault();
+        sentenceTarget.style.borderColor = COLOR_GRIS; 
+
+        if (draggedElement) {
+            // Si viene del pool y el target está vacío, eliminamos el placeholder
+            if (sentenceTarget.textContent.trim() === 'Arrastra las palabras aquí') {
+                sentenceTarget.innerHTML = '';
+            }
+            
+            // Mover el token al target
+            sentenceTarget.appendChild(draggedElement);
+            
+            // Añadir eventos de reordenamiento al token (si ya están en el target)
+            draggedElement.addEventListener('dragover', handleDragOverToken);
+            draggedElement.addEventListener('drop', handleDropToken);
+        }
+    }
+    
+    // Drag Over entre tokens (para reordenar)
+    function handleDragOverToken(e) {
+        e.preventDefault();
+        e.dataTransfer.effectAllowed = 'move';
+        const target = e.target;
+        if (target.classList.contains('word-token') && target !== draggedElement) {
+            target.style.borderRight = `3px solid ${COLOR_VIOLETA2}`; 
+        }
+    }
+
+    // Drop entre tokens (para reordenar)
+    function handleDropToken(e) {
+        e.preventDefault();
+        const target = e.target;
+        
+        if (target.classList.contains('word-token') && target !== draggedElement) {
+            target.style.borderRight = '';
+            
+            // Insertar el elemento arrastrado antes del elemento de destino
+            // Esto maneja tanto mover al principio como reordenar en el medio
+            sentenceTarget.insertBefore(draggedElement, target);
+        }
+    }
+
+    // --- Lógica del Juego ---
+
+    function normalizeString(str) {
+        // MEJORA: Elimina espacios extra y convierte a minúsculas para una comparación estricta
+        return str.replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+
+    function checkSentence() {
+      const levelSentences = SENTENCES[currentLevel];
+      const correctSentence = normalizeString(levelSentences[currentSentenceIndex].correct);
+
+      // 1. Obtener la frase actual del usuario
+      const currentWords = Array.from(sentenceTarget.querySelectorAll('.word-token')).map(token => token.textContent);
+      const userSentence = normalizeString(currentWords.join(' '));
+      
+      // 2. Comparación
+      if (userSentence === correctSentence) {
+        completedCount++;
+        feedbackEl.textContent = '¡Felicidades! La frase es correcta. 🎉';
+        feedbackEl.className = 'feedback correct';
+        checkBtn.disabled = true;
+        
+        sentenceTarget.querySelectorAll('.word-token').forEach(token => token.draggable = false);
+
+        setTimeout(() => {
+          currentSentenceIndex++;
+          updateScore();
+          loadSentence();
+        }, 1500);
+
+      } else {
+        feedbackEl.textContent = `Incorrecto. Intenta ordenar la sintaxis de nuevo.`;
+        feedbackEl.className = 'feedback incorrect';
+      }
+    }
+    
+    function updateScore() {
+      completedCountEl.textContent = completedCount;
+      totalCountEl.textContent = SENTENCES[currentLevel].length;
+    }
+
+    // --- Listeners de Control ---
+
+    checkBtn.addEventListener('click', checkSentence);
+    nextSentenceBtn.addEventListener('click', () => {
+        currentSentenceIndex++;
+        loadSentence();
+    });
+
+    // Cambiar nivel
+    document.querySelectorAll('.level-btn[data-level]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.level-btn[data-level]').forEach((b) =>
+          b.classList.remove('active')
+        );
+        btn.classList.add('active');
+        currentLevel = btn.dataset.level;
+        initGame();
+      });
+    });
+
+    closeWin.addEventListener('click', () => winModal.classList.add('hidden'));
+
+    // --- Init ---
+    initGame();
+  </script>
+</body>
+</html>

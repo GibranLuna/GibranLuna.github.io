@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>➡️ Secuencia de Historias</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    /* --- Base Style (Copied from existing files) --- */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #333;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 900px;
+      background: #fff;
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .title {
+      color: #4c51bf;
+      font-size: 2em;
+      margin-bottom: 0.3em;
+    }
+
+    .instruction {
+      color: #555;
+      margin-bottom: 20px;
+      font-size: 0.95em;
+    }
+
+    .home-btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .home-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .level-btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      margin: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .level-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* --- Game Specific Styles --- */
+
+    .sequence-area {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .sequence-step {
+      background: #e9d8fd;
+      border: 3px solid #667eea;
+      border-radius: 15px;
+      padding: 15px;
+      width: 180px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-size: 1em;
+      font-weight: 600;
+      text-align: center;
+      cursor: grab;
+      transition: all 0.3s ease;
+    }
+    
+    .sequence-step:hover {
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .sequence-step.dragging {
+        opacity: 0.5;
+        border: 3px dashed #764ba2;
+    }
+    
+    .sequence-step.correct {
+        background: #c6f6d5;
+        border-color: #38a169;
+    }
+
+    .sequence-step span {
+      font-size: 2em;
+      margin-bottom: 5px;
+    }
+
+    .check-btn {
+        background: #38a169;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 24px;
+        margin-top: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+    .check-btn:hover { transform: scale(1.05); }
+
+    .feedback {
+        margin-top: 15px;
+        font-weight: bold;
+        font-size: 1.1em;
+    }
+
+    .feedback.good { color: #38a169; }
+    .feedback.bad { color: #e53e3e; }
+    
+    /* Media query for smaller screens */
+    @media (max-width: 600px) {
+        .sequence-step {
+            width: 90%;
+            margin-bottom: 10px;
+        }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <button onclick="window.location.href='../index.html'" class="home-btn">🏠 Volver al menú</button>
+    <h2 class="title">➡️ Ordena la Historia</h2>
+
+    <div class="instruction">
+      Arrastra y suelta los pasos para colocarlos en el orden cronológico correcto.
+    </div>
+    
+    <div class="level-selector">
+        <button id="next-story-btn" class="level-btn">⏭️ Siguiente historia</button>
+        <button id="reset-btn" class="level-btn">🔄 Reiniciar</button>
+    </div>
+
+    <div id="sequence-area" class="sequence-area">
+      </div>
+
+    <button id="check-btn" class="check-btn">✅ Comprobar orden</button>
+
+    <div id="feedback" class="feedback">¡A ordenar!</div>
+    
+  </div>
+
+  <script>
+    // Definición de las historias: cada paso tiene un id que define su orden correcto
+    const STORIES = [
+      {
+        name: 'El Crecimiento de una Planta',
+        steps: [
+          { id: 3, text: 'La planta florece y da un fruto.', emoji: '🍎' },
+          { id: 1, text: 'Se siembra una pequeña semilla.', emoji: '🌱' },
+          { id: 2, text: 'Sale un tallo y las primeras hojas.', emoji: '🌿' },
+          { id: 4, text: 'Se recoge el fruto para comer.', emoji: '🧺' }
+        ]
+      },
+      {
+        name: 'Haciendo un Dibujo',
+        steps: [
+          { id: 2, text: 'Se colorean los trazos del dibujo.', emoji: '🖍️' },
+          { id: 4, text: 'El dibujo terminado se pega en la pared.', emoji: '🖼️' },
+          { id: 1, text: 'Se dibuja un boceto con lápiz.', emoji: '✏️' },
+          { id: 3, text: 'Se repasan las líneas con marcador.', emoji: '🖋️' }
+        ]
+      },
+      {
+        name: 'Preparando la Cama',
+        steps: [
+          { id: 3, text: 'Se estira la sábana superior.', emoji: '🛌' },
+          { id: 1, text: 'Se retiran las cobijas desordenadas.', emoji: '💨' },
+          { id: 4, text: 'Se coloca la almohada y el edredón.', emoji: '😴' },
+          { id: 2, text: 'Se estira la sábana bajera.', emoji: '⬇️' }
+        ]
+      }
+    ];
+
+    let currentStoryIndex = 0;
+    let draggedElement = null;
+
+    const sequenceArea = document.getElementById('sequence-area');
+    const feedbackEl = document.getElementById('feedback');
+    const checkBtn = document.getElementById('check-btn');
+    const nextStoryBtn = document.getElementById('next-story-btn');
+    const resetBtn = document.getElementById('reset-btn');
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function initGame() {
+      // 1. Seleccionar la historia
+      const story = STORIES[currentStoryIndex];
+      document.querySelector('.title').textContent = `➡️ Ordena la Historia: ${story.name}`;
+
+      // 2. Desordenar los pasos para mostrarlos
+      const shuffledSteps = shuffle([...story.steps]);
+      sequenceArea.innerHTML = '';
+      feedbackEl.textContent = '¡A ordenar!';
+      checkBtn.disabled = false;
+      
+      // 3. Crear los elementos Drag & Drop
+      shuffledSteps.forEach(step => {
+        const div = document.createElement('div');
+        div.className = 'sequence-step';
+        div.dataset.id = step.id; // Almacena el orden correcto
+        div.draggable = true;
+        div.innerHTML = `<span>${step.emoji}</span>${step.text}`;
+        
+        // Asignar Eventos Drag
+        div.addEventListener('dragstart', handleDragStart);
+        div.addEventListener('dragover', handleDragOver);
+        div.addEventListener('dragleave', handleDragLeave);
+        div.addEventListener('drop', handleDrop);
+        div.addEventListener('dragend', handleDragEnd);
+        
+        sequenceArea.appendChild(div);
+      });
+    }
+
+    function handleDragStart(e) {
+      draggedElement = e.target;
+      setTimeout(() => draggedElement.classList.add('dragging'), 0);
+      e.dataTransfer.effectAllowed = 'move';
+      // Nota: dataTransfer.setData no es necesario aquí ya que movemos el elemento DOM
+    }
+    
+    function handleDragOver(e) {
+      e.preventDefault(); // Permite la acción de "drop"
+      const target = e.target.closest('.sequence-step');
+      if (target && target !== draggedElement) {
+        // Añade un indicador visual de dónde se soltará
+        const bounding = target.getBoundingClientRect();
+        const offset = bounding.x + (bounding.width / 2);
+        if (e.clientX < offset) {
+            target.style.borderLeft = '3px solid #764ba2';
+            target.style.borderRight = '3px solid #667eea';
+        } else {
+            target.style.borderRight = '3px solid #764ba2';
+            target.style.borderLeft = '3px solid #667eea';
+        }
+      }
+    }
+    
+    function handleDragLeave(e) {
+        e.target.style.borderLeft = '';
+        e.target.style.borderRight = '';
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      const target = e.target.closest('.sequence-step');
+      
+      if (target && target !== draggedElement) {
+        target.style.borderLeft = ''; // Limpia el indicador visual
+        target.style.borderRight = ''; // Limpia el indicador visual
+        
+        const nodes = Array.from(sequenceArea.children);
+        const draggedIndex = nodes.indexOf(draggedElement);
+        const targetIndex = nodes.indexOf(target);
+        
+        // Mueve el elemento arrastrado antes o después del target, dependiendo de dónde se soltó
+        const bounding = target.getBoundingClientRect();
+        const offset = bounding.x + (bounding.width / 2);
+        
+        if (e.clientX < offset) {
+            // Drop en la mitad izquierda, inserta antes
+            sequenceArea.insertBefore(draggedElement, target);
+        } else {
+            // Drop en la mitad derecha, inserta después
+            sequenceArea.insertBefore(draggedElement, target.nextSibling);
+        }
+      }
+    }
+
+    function handleDragEnd(e) {
+      draggedElement.classList.remove('dragging');
+      draggedElement = null;
+    }
+
+    function checkSequence() {
+      const currentOrder = Array.from(sequenceArea.children).map(step => parseInt(step.dataset.id));
+      
+      // El orden correcto es [1, 2, 3, 4, ...]
+      const correctOrder = STORIES[currentStoryIndex].steps.map(step => step.id).sort((a, b) => a - b);
+      
+      const isCorrect = currentOrder.every((id, index) => id === correctOrder[index]);
+
+      if (isCorrect) {
+        feedbackEl.textContent = '¡Felicidades! 🎉 La secuencia es perfecta.';
+        feedbackEl.className = 'feedback good';
+        checkBtn.disabled = true;
+        
+        // Resaltar los pasos como correctos
+        Array.from(sequenceArea.children).forEach(step => {
+            step.classList.add('correct');
+            step.draggable = false;
+        });
+
+      } else {
+        feedbackEl.textContent = 'Aún no es correcto. ¡Sigue intentándolo! 💪';
+        feedbackEl.className = 'feedback bad';
+        // Limpiar los colores temporales si los hubiera
+        Array.from(sequenceArea.children).forEach(step => step.classList.remove('correct'));
+      }
+    }
+    
+    function loadNextStory() {
+        currentStoryIndex = (currentStoryIndex + 1) % STORIES.length;
+        initGame();
+    }
+
+    // --- Listeners ---
+    checkBtn.addEventListener('click', checkSequence);
+    nextStoryBtn.addEventListener('click', loadNextStory);
+    resetBtn.addEventListener('click', initGame);
+
+    // --- Init ---
+    initGame();
+  </script>
+</body>
+</html>

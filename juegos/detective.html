@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🤔 Detective de Historias: Inferencia</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+    :root {
+      --violeta1: #667eea;
+      --violeta2: #764ba2;
+      --verde: #38a169;
+      --rojo: #e53e3e;
+      --bg: #ffffff;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--violeta1), var(--violeta2));
+      color: #333;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 900px;
+      background: var(--bg);
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .title {
+      color: #4c51bf;
+      font-size: 2em;
+      margin-bottom: 0.3em;
+    }
+
+    .instruction {
+      color: #555;
+      margin-bottom: 20px;
+      font-size: 0.95em;
+    }
+
+    .home-btn {
+      background: linear-gradient(135deg, var(--violeta1), var(--violeta2));
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .home-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    
+    .level-selector {
+        margin: 12px 0;
+    }
+    .level-btn {
+      background: linear-gradient(135deg, var(--violeta1), var(--violeta2));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      margin: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .level-btn.active {
+      background: linear-gradient(135deg, #5a67d8, #6b46c1);
+    }
+    .level-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* --- Game Specific Styles --- */
+    .situation-card {
+        background: #f7fafc;
+        border: 2px solid var(--violeta1);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .situation-card h3 {
+        color: var(--violeta2);
+        margin-top: 0;
+    }
+
+    .question {
+        font-size: 1.5em;
+        font-weight: 600;
+        color: var(--rojo);
+        margin-bottom: 15px;
+    }
+
+    .options-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .option-btn {
+        background: #e9d8fd;
+        border: 2px solid var(--violeta1);
+        border-radius: 10px;
+        padding: 12px;
+        font-size: 1.1em;
+        font-weight: 400;
+        cursor: pointer;
+        transition: 0.2s;
+        text-align: left;
+    }
+
+    .option-btn:hover {
+        background: #d6bcfa;
+        transform: translateY(-1px);
+    }
+
+    .feedback {
+        margin-top: 20px;
+        font-size: 1.2em;
+        font-weight: bold;
+    }
+
+    .feedback.correct { color: var(--verde); }
+    .feedback.incorrect { color: var(--rojo); }
+
+    .score-board {
+      color: #4c51bf;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <button onclick="window.location.href='../index.html'" class="home-btn">🏠 Volver al menú</button>
+    <h2 class="title">🤔 Detective de Historias</h2>
+
+    <div class="instruction">Lee la situación y la pregunta. Luego, elige la opción que mejor explica por qué o qué sucederá.</div>
+
+    <div class="score-board">Aciertos: <span id="correct-count">0</span> / Total: <span id="total-count">0</span></div>
+
+    <div class="level-selector">
+      <button class="level-btn active" data-level="causa">Causa (¿Por Qué?)</button>
+      <button class="level-btn" data-level="efecto">Efecto (¿Qué Pasará?)</button>
+      <button id="next-scenario-btn" class="level-btn">➡️ Siguiente Escenario</button>
+    </div>
+
+    <div id="situation-area">
+      </div>
+
+    <div id="options-area" class="options-list">
+      </div>
+
+    <div id="feedback" class="feedback">¡A inferir!</div>
+    
+    <div id="win-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>🎉 ¡Excelente! 🎉</h3>
+        <p>Has completado todos los escenarios de inferencia de este nivel.</p>
+        <button id="close-win" class="level-btn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCENARIOS = {
+      causa: [ // Nivel: ¿Por Qué? (Inferir la causa)
+        {
+          scenario: 'El niño se puso un gorro, bufanda y abrigo.',
+          question: '¿Por qué se viste así?',
+          correct: 'Hace mucho frío afuera.',
+          options: ['Tiene calor.', 'Va a llover.', 'Hace mucho frío afuera.']
+        },
+        {
+          scenario: 'Mamá trae una torta y globos de colores.',
+          question: '¿Por qué trajo esas cosas?',
+          correct: 'Alguien va a tener una fiesta de cumpleaños.',
+          options: ['Va a llover.', 'Alguien va a tener una fiesta de cumpleaños.', 'Necesita hacer la cena.']
+        },
+        {
+          scenario: 'El perro de la casa está moviendo la cola rápidamente.',
+          question: '¿Por qué mueve la cola?',
+          correct: 'Está feliz de ver a su dueño.',
+          options: ['Tiene hambre.', 'Está enojado.', 'Está feliz de ver a su dueño.']
+        }
+      ],
+      efecto: [ // Nivel: ¿Qué Pasará? (Inferir el efecto/predicción)
+        {
+          scenario: 'El cielo está muy oscuro y se escuchan truenos fuertes.',
+          question: '¿Qué pasará después?',
+          correct: 'Comenzará a llover o granizar.',
+          options: ['Va a salir el sol.', 'Comenzará a llover o granizar.', 'El vecino saldrá a regar.']
+        },
+        {
+          scenario: 'Sofía puso un helado de chocolate bajo el sol.',
+          question: '¿Qué pasará con el helado?',
+          correct: 'El helado se derretirá.',
+          options: ['El helado se congelará más.', 'El helado se pondrá duro.', 'El helado se derretirá.']
+        },
+        {
+          scenario: 'El coche de papá no tiene gasolina.',
+          question: '¿Qué sucederá si intenta manejarlo?',
+          correct: 'El coche no encenderá o se detendrá.',
+          options: ['El coche irá muy rápido.', 'El coche no encenderá o se detendrá.', 'Se encenderá una luz verde.']
+        }
+      ]
+    };
+    
+    // Colores para feedback (mantenemos la consistencia)
+    const COLOR_VERDE = '#38a169'; 
+    const COLOR_ROJO = '#e53e3e';  
+
+    let currentLevel = 'causa';
+    let currentScenarioIndex = 0;
+    let correctCount = 0;
+    
+    const situationArea = document.getElementById('situation-area');
+    const optionsArea = document.getElementById('options-area');
+    const nextScenarioBtn = document.getElementById('next-scenario-btn');
+    const feedbackEl = document.getElementById('feedback');
+    const correctCountEl = document.getElementById('correct-count');
+    const totalCountEl = document.getElementById('total-count');
+    const winModal = document.getElementById('win-modal');
+    const closeWin = document.getElementById('close-win');
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function initGame() {
+      currentScenarioIndex = 0;
+      correctCount = 0;
+      totalCountEl.textContent = SCENARIOS[currentLevel].length;
+      updateScore();
+      loadScenario();
+    }
+
+    function loadScenario() {
+      const levelScenarios = SCENARIOS[currentLevel];
+      if (currentScenarioIndex >= levelScenarios.length) {
+        winModal.classList.remove('hidden');
+        return;
+      }
+      
+      const scenarioData = levelScenarios[currentScenarioIndex];
+      optionsArea.innerHTML = '';
+      feedbackEl.textContent = '¡A inferir!';
+      feedbackEl.className = 'feedback';
+
+      // 1. Mostrar Situación y Pregunta
+      situationArea.innerHTML = `
+        <div class="situation-card">
+          <h3>Escenario:</h3>
+          <p>${scenarioData.scenario}</p>
+        </div>
+        <div class="question">${scenarioData.question}</div>
+      `;
+
+      // 2. Mostrar Opciones
+      const shuffledOptions = shuffle([...scenarioData.options]);
+      
+      shuffledOptions.forEach(optionText => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = optionText;
+        btn.dataset.answer = optionText;
+        btn.onclick = () => handleSelection(optionText, scenarioData.correct);
+        optionsArea.appendChild(btn);
+      });
+    }
+
+    function handleSelection(selectedAnswer, correctAnswer) {
+      // Deshabilitar todas las opciones después de la selección
+      optionsArea.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+      
+      // Actualizar total
+      totalCountEl.textContent = parseInt(totalCountEl.textContent) + 1;
+
+      const selectedBtn = document.querySelector(`.option-btn[data-answer="${selectedAnswer}"]`);
+      
+      if (selectedAnswer === correctAnswer) {
+        correctCount++;
+        feedbackEl.textContent = `¡Muy bien! Esa es la inferencia correcta. 🎉`;
+        feedbackEl.className = 'feedback correct';
+        selectedBtn.style.backgroundColor = COLOR_VERDE;
+        selectedBtn.style.color = 'white';
+        
+      } else {
+        feedbackEl.textContent = `Incorrecto. La respuesta lógica era: ${correctAnswer}`;
+        feedbackEl.className = 'feedback incorrect';
+        selectedBtn.style.backgroundColor = COLOR_ROJO;
+        selectedBtn.style.color = 'white';
+        
+        // Resaltar la respuesta correcta
+        const correctBtn = document.querySelector(`.option-btn[data-answer="${correctAnswer}"]`);
+        correctBtn.style.border = `3px solid ${COLOR_VERDE}`;
+        correctBtn.style.backgroundColor = 'white'; 
+      }
+      
+      updateScore();
+      
+      // Avanzar al siguiente escenario después de un breve retraso
+      setTimeout(() => {
+        currentScenarioIndex++;
+        loadScenario();
+      }, 2000);
+    }
+    
+    function updateScore() {
+      correctCountEl.textContent = correctCount;
+      // Recalcular el total basado en el número de escenarios visitados
+      const totalScenarios = SCENARIOS[currentLevel].length;
+      totalCountEl.textContent = totalScenarios;
+    }
+
+    // --- Listeners ---
+
+    // Avanzar al siguiente escenario manualmente (si es necesario)
+    nextScenarioBtn.addEventListener('click', () => {
+        currentScenarioIndex++;
+        loadScenario();
+    });
+
+    // Cambiar nivel
+    document.querySelectorAll('.level-btn[data-level]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.level-btn[data-level]').forEach((b) =>
+          b.classList.remove('active')
+        );
+        btn.classList.add('active');
+        currentLevel = btn.dataset.level;
+        initGame();
+      });
+    });
+
+    closeWin.addEventListener('click', () => winModal.classList.add('hidden'));
+
+    initGame();
+  </script>
+</body>
+</html>

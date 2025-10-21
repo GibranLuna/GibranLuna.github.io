@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✨ Asociación: Sílabas y Emojis</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #333;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 900px;
+      background: #fff;
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .title {
+      color: #4c51bf;
+      font-size: 2em;
+      margin-bottom: 0.3em;
+    }
+
+    .instruction {
+      color: #555;
+      margin-bottom: 15px;
+      font-size: 0.95em;
+    }
+
+    .home-btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .home-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .level-selector {
+        margin: 12px 0;
+    }
+    .level-btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      margin: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    
+    .level-btn.active {
+      background: linear-gradient(135deg, #5a67d8, #6b46c1);
+    }
+
+    .level-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .assoc-score {
+      margin: 10px 0;
+      font-weight: bold;
+      color: #4c51bf;
+    }
+
+    .assoc-board {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .assoc-column {
+      flex: 1 1 40%;
+      padding: 10px;
+    }
+
+    .assoc-column h3 {
+      color: #667eea;
+      margin-bottom: 8px;
+    }
+
+    .syllables,
+    .emoji-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .syllable {
+      background: #e9d8fd;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: grab;
+      transition: 0.2s;
+      font-weight: bold;
+      min-width: 50px; /* Asegura un tamaño mínimo */
+    }
+
+    .syllable:hover {
+      transform: scale(1.05);
+    }
+
+    .emoji-drop {
+      position: relative;
+      width: 70px;
+      height: 70px;
+      background: #edf2f7;
+      border: 2px solid #667eea;
+      border-radius: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.8em;
+      transition: 0.3s;
+    }
+
+    .emoji-drop.correct {
+      background: #c6f6d5;
+      border-color: #38a169;
+    }
+    
+    .emoji-drop:hover {
+      border-color: #764ba2;
+    }
+
+    .bottom-buttons {
+      margin-top: 15px;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      text-align: center;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 600px) {
+      .assoc-board { flex-direction: column; align-items: center; }
+      .emoji-drop { width: 60px; height: 60px; }
+      .assoc-column { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <button onclick="window.location.href='../index.html'" class="home-btn">🏠 Volver al menú</button>
+    <h2 class="title">✨ Asociación: Sílabas y Emojis</h2>
+
+    <div class="instruction">
+      Arrastra cada sílaba hasta el emoji correcto para formar la palabra.
+    </div>
+    
+    <div class="level-selector">
+      <button class="level-btn active" data-level="facil">Fácil (4 Pares)</button>
+      <button class="level-btn" data-level="medio">Medio (6 Pares)</button>
+      <button class="level-btn" data-level="dificil">Difícil (8 Pares)</button>
+      <button id="asoc-reset" class="level-btn">🔄 Reiniciar</button>
+    </div>
+    <div id="asoc-score" class="assoc-score">Pares encontrados: 0 / 0</div>
+
+    <div class="assoc-board">
+      <div class="assoc-column">
+        <h3>Sílabas</h3>
+        <div id="syllables-area" class="syllables"></div>
+      </div>
+      <div class="assoc-column">
+        <h3>Emojis</h3>
+        <div id="emojis-area" class="emoji-list"></div>
+      </div>
+    </div>
+
+    <div id="asoc-win-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>🎉 ¡Excelente! 🎉</h3>
+        <p>Completaste todas las asociaciones.</p>
+        <div>
+          <button id="asoc-continue" class="level-btn">Otra vez</button>
+          <button id="asoc-close" class="level-btn">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 🚨 MEJORA: Dataset expandido y organizado por dificultad
+    const LEVELS = {
+        facil: [
+            { syllable: 'CA', emoji: '🏠', word: 'CASA' },
+            { syllable: 'PA', emoji: '🍞', word: 'PAN' },
+            { syllable: 'PE', emoji: '🐶', word: 'PERRO' },
+            { syllable: 'RO', emoji: '🌹', word: 'ROSA' },
+            { syllable: 'MA', emoji: '🍎', word: 'MANZANA' },
+            { syllable: 'SO', emoji: '☀️', word: 'SOL' },
+        ],
+        medio: [
+            { syllable: 'LI', emoji: '📚', word: 'LIBRO' },
+            { syllable: 'VE', emoji: '🟢', word: 'VERDE' },
+            { syllable: 'TE', emoji: '☎️', word: 'TELEFONO' },
+            { syllable: 'BO', emoji: '⚽', word: 'BALON' },
+            { syllable: 'ZU', emoji: '🥕', word: 'ZANAHORIA' },
+            { syllable: 'CO', emoji: '💻', word: 'COMPUTADORA' },
+            { syllable: 'GU', emoji: '🎸', word: 'GUITARRA' },
+            { syllable: 'SA', emoji: '🧂', word: 'SAL' }
+        ],
+        dificil: [
+            { syllable: 'AR', emoji: '🌳', word: 'ARBOL' }, // Sílaba inversa
+            { syllable: 'PL', emoji: '🍽️', word: 'PLATO' }, // Sílaba trabada
+            { syllable: 'CH', emoji: '🍫', word: 'CHOCOLATE' },
+            { syllable: 'GR', emoji: '🐅', word: 'TIGRE' }, // Sílaba trabada
+            { syllable: 'UI', emoji: '🧀', word: 'QUESO' }, // Diptongo
+            { syllable: 'LL', emoji: '🔑', word: 'LLAVE' },
+            { syllable: 'GL', emoji: '🧊', word: 'HIELO' },
+            { syllable: 'BR', emoji: '🧥', word: 'ABRIGO' },
+        ]
+    };
+    
+    // Configuración de Pares por Nivel
+    const PAIRS_COUNT = {
+        facil: 4,
+        medio: 6,
+        dificil: 8
+    };
+
+    const syllablesArea = document.getElementById('syllables-area');
+    const emojisArea = document.getElementById('emojis-area');
+    const asocScoreEl = document.getElementById('asoc-score');
+    const asocWinModal = document.getElementById('asoc-win-modal');
+    const asocContinue = document.getElementById('asoc-continue');
+    const asocClose = document.getElementById('asoc-close');
+    
+    let currentLevel = 'facil';
+    let activePairs = [];
+    let foundCount = 0;
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function pickRandomPairs(pool, n) {
+      const poolCopy = [...pool];
+      shuffle(poolCopy);
+      return poolCopy.slice(0, n);
+    }
+
+    function initAsociacion() {
+      syllablesArea.innerHTML = '';
+      emojisArea.innerHTML = '';
+      asocWinModal.classList.add('hidden');
+      foundCount = 0;
+
+      // 🚨 MEJORA: Selecciona el pool y la cantidad según el nivel
+      const pool = LEVELS[currentLevel];
+      const numPairs = PAIRS_COUNT[currentLevel]; 
+      activePairs = pickRandomPairs(pool, numPairs);
+
+      // Crear Sílabas arrastrables
+      const syllablesDeck = shuffle([...activePairs.map(p => p.syllable)]);
+      syllablesDeck.forEach((syl, i) => {
+        const div = document.createElement('div');
+        div.className = 'syllable';
+        div.textContent = syl;
+        div.id = `syl-${i}`;
+        div.draggable = true;
+        div.dataset.syll = syl;
+        div.addEventListener('dragstart', (e) => e.dataTransfer.setData('text', syl));
+        syllablesArea.appendChild(div);
+      });
+
+      // Crear Emojis como zonas de soltar
+      const emojisDeck = shuffle([...activePairs]);
+      emojisDeck.forEach((pair) => {
+        const drop = document.createElement('div');
+        drop.className = 'emoji-drop';
+        drop.dataset.syll = pair.syllable; // La sílaba correcta que debe recibir
+        drop.title = pair.word; // Opcional: muestra la palabra completa al pasar el mouse
+        drop.innerHTML = `<span>${pair.emoji}</span>`;
+        
+        drop.addEventListener('dragover', e => e.preventDefault());
+        drop.addEventListener('drop', e => handleDrop(e, drop, pair.syllable));
+        
+        emojisArea.appendChild(drop);
+      });
+
+      updateScore();
+    }
+
+    function handleDrop(e, drop, correctSyllable) {
+      e.preventDefault();
+      const dragged = e.dataTransfer.getData('text');
+      
+      // La sílaba arrastrada coincide con la sílaba correcta para este emoji
+      if (dragged === correctSyllable && !drop.classList.contains('correct')) {
+        drop.classList.add('correct');
+        foundCount++;
+        
+        // Eliminar la sílaba de la columna de arrastre
+        const sylEl = document.querySelector(`.syllable[data-syll="${dragged}"]`);
+        if (sylEl) sylEl.remove();
+        
+        updateScore();
+        if (foundCount === activePairs.length) {
+          setTimeout(() => asocWinModal.classList.remove('hidden'), 400);
+        }
+      } else {
+        // Feedback visual de error
+        drop.style.borderColor = '#e53e3e';
+        setTimeout(() => (drop.style.borderColor = '#667eea'), 500);
+      }
+    }
+
+    function updateScore() {
+      asocScoreEl.textContent = `Pares encontrados: ${foundCount} / ${activePairs.length}`;
+    }
+
+    // --- Listeners de Control ---
+
+    // 🚨 MEJORA: Listener para el cambio de nivel
+    document.querySelectorAll('.level-btn[data-level]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.level-btn[data-level]').forEach((b) =>
+          b.classList.remove('active')
+        );
+        btn.classList.add('active');
+        currentLevel = btn.dataset.level;
+        initAsociacion();
+      });
+    });
+
+    document.getElementById('asoc-reset').addEventListener('click', initAsociacion);
+    asocContinue.addEventListener('click', () => {
+      asocWinModal.classList.add('hidden');
+      initAsociacion();
+    });
+    asocClose.addEventListener('click', () => asocWinModal.classList.add('hidden'));
+
+    initAsociacion();
+  </script>
+</body>
+</html>
